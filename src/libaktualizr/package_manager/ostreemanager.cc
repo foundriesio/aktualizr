@@ -124,7 +124,10 @@ data::InstallationResult OstreeManager::pull(const boost::filesystem::path &sysr
   }
 
   g_variant_builder_init(&builder, G_VARIANT_TYPE("a{sv}"));
-  g_variant_builder_add(&builder, "{s@v}", "flags", g_variant_new_variant(g_variant_new_int32(0)));
+  // Verify the checksum of every imported object; HTTP pulls always do, local
+  // (file://) ones only with this flag.
+  g_variant_builder_add(&builder, "{s@v}", "flags",
+                        g_variant_new_variant(g_variant_new_int32(OSTREE_REPO_PULL_FLAGS_UNTRUSTED)));
 
   g_variant_builder_add(&builder, "{s@v}", "refs", g_variant_new_variant(g_variant_new_strv(commit_ids, 1)));
 
